@@ -6,6 +6,7 @@ import csv
 import functools
 import http.server
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -191,6 +192,63 @@ class TableBrowserTests(unittest.TestCase):
         self.page.set_viewport_size({"width":320,"height":720})
         self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"),320)
         self.assertIn("connect-src 'none'",self.page.locator('meta[http-equiv="Content-Security-Policy"]').get_attribute("content"))
+
+
+    def test_quality_json_download_rejects_edited_or_invalid_input_and_recovers(self):
+        self.page.goto(self.origin+"/quality.html")
+        button=self.page.locator("#download")
+        expect(button).to_be_enabled()
+        with self.page.expect_download() as pending:
+            button.focus()
+            self.page.keyboard.press("Enter")
+        download=pending.value
+        self.assertEqual(download.suggested_filename,"fictional-data-quality-report.json")
+        self.assertIsNone(download.failure())
+        with tempfile.TemporaryDirectory(prefix="fictional-quality-json-") as directory:
+            target=Path(directory)/"report.json"
+            download.save_as(target)
+            data=target.read_text(encoding="utf-8")
+            report=json.loads(data)
+        self.assertTrue(data.endswith(chr(10)))
+        self.assertEqual(report["schema"],"fictional-data-quality-v1")
+        self.assertEqual(report["inspectedRows"],3)
+        self.assertEqual(report["issueCount"],6)
+        self.assertFalse(report["productionValidated"])
+        self.assertIn("synthetic",report["disclaimer"])
+        self.assertEqual(len(report["findings"]),3)
+        self.assertIn("DUPLICATE_ID",report["findings"][1]["issues"])
+        self.page.locator("#input").fill('[{"id":"bad","label":3}]')
+        expect(button).to_be_disabled()
+        expect(self.page.locator("#output")).to_be_hidden()
+        self.page.locator("#inspect").click()
+        expect(self.page.locator("#status")).to_contain_text("Rejected:")
+        expect(button).to_be_disabled()
+        # A complete valid row replaces, rather than reuses, the previous findings.
+        rows=[{"id":"fresh-a","label":"<b>invented</b>","score":42,"observedDaysAgo":0}]
+        self.page.locator("#input").fill(json.dumps(rows))
+        self.page.locator("#inspect").click()
+        expect(button).to_be_enabled()
+        with self.page.expect_download() as fresh:
+            button.click()
+        with tempfile.TemporaryDirectory(prefix="fictional-quality-fresh-") as directory:
+            target=Path(directory)/"fresh.json"
+            fresh.value.save_as(target)
+            report=json.loads(target.read_text(encoding="utf-8"))
+        self.assertEqual(report["inspectedRows"],1)
+        self.assertEqual(report["issueCount"],0)
+        self.assertEqual(report["findings"],[{
+            "ordinal":1,"id":"fresh-a","label":"<b>invented</b>","issues":[]}])
+        self.assertEqual(self.page.locator("#rows b").count(),0)
+        # Even a programmatic edit without an input event cannot export stale data.
+        self.page.locator("#input").evaluate("el=>{el.value='[]';}")
+        button.click()
+        expect(button).to_be_disabled()
+        expect(self.page.locator("#status")).to_contain_text("Input changed")
+        expect(self.page.locator("#output")).to_be_hidden()
+        self.page.locator("#reset").click()
+        expect(self.page.locator("#input")).to_be_focused()
+        expect(button).to_be_enabled()
+        expect(self.page.locator("#status")).to_contain_text("3 fictional records")
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

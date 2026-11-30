@@ -6,9 +6,15 @@ const fixture=[
  {id:"",label:"Unnamed fictional row",score:110,observedDaysAgo:7}
 ];
 field("input").value=JSON.stringify(fixture,null,2);
-function render(){
+let latestReport=null,validatedInput=null;
+function invalidate(){
+ latestReport=null;validatedInput=null;
+ field("download").disabled=true;
  field("rows").replaceChildren();
  field("output").hidden=true;
+}
+function render(){
+ invalidate();
  const raw=field("input").value;
  if(new TextEncoder().encode(raw).length>16384){
   field("status").textContent="Rejected: fictional JSON is larger than 16 KiB.";return;
@@ -29,7 +35,23 @@ function render(){
   li.append(title,label,flags);field("rows").append(li);
  }
  field("output").hidden=false;
+ latestReport=report;validatedInput=raw;
+ field("download").disabled=false;
 }
+field("input").addEventListener("input",()=>{
+ invalidate();field("status").textContent="Input changed; inspect again before downloading.";
+});
+field("download").addEventListener("click",()=>{
+ if(!latestReport||field("download").disabled)return;
+ if(field("input").value!==validatedInput){
+  invalidate();field("status").textContent="Input changed; inspect again before downloading.";return;
+ }
+ const link=document.createElement("a");
+ link.href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(latestReport,null,2)+"\n");
+ link.download="fictional-data-quality-report.json";
+ document.body.append(link);link.click();link.remove();
+ field("status").textContent="Validated fictional report prepared for local download; nothing uploaded.";
+});
 field("inspect").addEventListener("click",render);
 field("reset").addEventListener("click",()=>{
  field("input").value=JSON.stringify(fixture,null,2);render();field("input").focus();
