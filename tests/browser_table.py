@@ -209,7 +209,7 @@ class TableBrowserTests(unittest.TestCase):
             download.save_as(target)
             data=target.read_text(encoding="utf-8")
             report=json.loads(data)
-        self.assertTrue(data.endswith("\\n"))
+        self.assertTrue(data.endswith(chr(10)))
         self.assertEqual(report["schema"],"fictional-data-quality-v1")
         self.assertEqual(report["inspectedRows"],3)
         self.assertEqual(report["issueCount"],6)
