@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fictional-alpha",
+    "label": "Invented complete row",
+    "score": 88,
+    "observedDaysAgo": 3
+  },
+  {
+    "id": "fictional-alpha",
+    "label": "",
+    "score": null,
+    "observedDaysAgo": 45
+  },
+  {
+    "id": "",
+    "label": "Invented out-of-range row",
+    "score": 110,
+    "observedDaysAgo": 7
+  }
+]
