@@ -124,3 +124,16 @@ No network, accounts, telemetry, private source or actual records are part of th
 ### Save a fictional quality report locally
 
 On the Data Quality Observatory, **Inspect sample quality** validates the current fictional rows; **Download validated JSON report** saves the model’s `fictional-data-quality-v1` result, including per-row findings and its limitations, as `fictional-data-quality-report.json`. Editing the input immediately hides old results and disables export until inspection succeeds again. Rejected input cannot export the previous report. Reset restores the example and enables its freshly inspected report. Downloads stay local; labels and IDs are included, so this is not a redaction or privacy sanitizer. Use invented records only. A saved report is neither authenticated evidence nor production certification.
+
+### Run synthetic quality checks from the CLI
+
+No browser, package installation or network service is required:
+
+```sh
+node bin/quality.mjs examples/quality.json
+node bin/quality.mjs --help
+```
+
+The fictional example deliberately returns **exit 1** with six findings and a JSON report on stdout. Exit **0** means no modeled flags; exit **2** means invalid input or usage and prints no report. These outcomes are format heuristics, never production approval.
+
+Supply one explicitly named regular UTF-8 JSON file, up to **16 KiB**, containing 1–50 rows with exactly `id`, `label`, `score`, `observedDaysAgo`. Symlink files and directories are refused. Input is read only, output is deterministic, and rejected input, paths and parser fragments are not echoed. Accepted reports include IDs and labels, so this is not a privacy sanitizer: use invented data only. There is no filesystem sandbox, source authentication, retention, host inspection or external execution.
