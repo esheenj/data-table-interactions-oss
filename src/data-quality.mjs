@@ -5,6 +5,10 @@ export class QualityFault extends Error {
 const FIELDS=["id","label","score","observedDaysAgo"];
 export function inspectDataQuality(rows) {
  if(!Array.isArray(rows)||rows.length===0||rows.length>50)throw new QualityFault("INVALID_ROW_COUNT");
+ // map() skips holes and can consume inherited indices; every counted row must be owned.
+ for(let index=0;index<rows.length;index++){
+  if(!Object.hasOwn(rows,index))throw new QualityFault("INVALID_ROW_SHAPE");
+ }
  const seen=new Set();
  let issueCount=0,cleanRows=0;
  const findings=rows.map((row,index)=>{
