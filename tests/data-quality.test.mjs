@@ -20,6 +20,27 @@ test("flags duplicate, incomplete, stale and out-of-range fictional rows",()=>{
  assert.deepEqual(rows,demo());
  assert(Object.isFrozen(result.findings));
 });
+
+test("rejects missing own rows instead of declaring sparse samples ready",()=>{
+ const source=demo()[0];
+ const inherited=Array(1);
+ Object.setPrototypeOf(inherited,Object.assign(Object.create(Array.prototype),{0:source}));
+ const missingHead=[,source],missingMiddle=[source,,source],missingTail=[source,,];
+ for(const rows of [Array(1),missingHead,missingMiddle,missingTail,inherited]){
+  assert.throws(()=>inspectDataQuality(rows),error=>
+   error instanceof QualityFault && error.code==="INVALID_ROW_SHAPE");
+ }
+ assert.equal(Object.hasOwn(inherited,0),false);
+ assert.equal(Object.hasOwn(missingMiddle,1),false);
+});
+test("accepts a frozen dense sample and keeps counts aligned with findings",()=>{
+ const rows=Object.freeze(demo().map(row=>Object.freeze(row)));
+ const report=inspectDataQuality(rows);
+ assert.equal(report.inspectedRows,report.findings.length);
+ assert.equal(report.cleanRows,report.findings.filter(row=>row.issues.length===0).length);
+ assert.equal(report.issueCount,report.findings.reduce((sum,row)=>sum+row.issues.length,0));
+ assert.deepEqual(report.findings.map(row=>row.ordinal),[1,2,3]);
+});
 test("clean fictional rows do not imply production validation",()=>{
  const result=inspectDataQuality([demo()[0]]);
  assert.equal(result.issueCount,0);
@@ -48,3 +69,4 @@ test("unsafe-looking text is inert model data",()=>{
  const report=inspectDataQuality(rows);
  assert.equal(report.findings[0].label,rows[0].label);
 });
+
