@@ -37,7 +37,9 @@ test("quality CLI returns findings as JSON with exit one instead of implicit app
  const response=run("examples/quality.json");
  assert.equal(response.status,1,response.stderr);
  const report=JSON.parse(response.stdout);
- assert.equal(report.issueCount,6);assert.equal(report.inspectedRows,3);
+ assert.equal(report.issueCount,7);assert.equal(report.inspectedRows,3);
+ assert.equal(report.cleanRows,0);
+ assert.deepEqual(report.findings[0].issues,["DUPLICATE_ID"]);
  assert.equal(report.readyForAnalysis,false);
  assert.deepEqual(report.findings[1].issues,[
   "DUPLICATE_ID","MISSING_LABEL","MISSING_SCORE","STALE_SAMPLE_OVER_30_DAYS"

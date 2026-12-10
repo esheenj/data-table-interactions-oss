@@ -9,9 +9,9 @@ export function inspectDataQuality(rows) {
  for(let index=0;index<rows.length;index++){
   if(!Object.hasOwn(rows,index))throw new QualityFault("INVALID_ROW_SHAPE");
  }
- const seen=new Set();
+ const idCounts=new Map();
  let issueCount=0,cleanRows=0;
- const findings=rows.map((row,index)=>{
+ const validated=rows.map(row=>{
   if(!row||typeof row!=="object"||Array.isArray(row)||
      ![Object.prototype,null].includes(Object.getPrototypeOf(row))||
      Object.keys(row).length!==FIELDS.length||!FIELDS.every(key=>Object.hasOwn(row,key)))
@@ -25,10 +25,14 @@ export function inspectDataQuality(rows) {
      throw new QualityFault("INVALID_SCORE_TYPE");
   if(!Number.isInteger(row.observedDaysAgo)||row.observedDaysAgo<0||row.observedDaysAgo>365)
      throw new QualityFault("INVALID_AGE_TYPE");
+  if(row.id)idCounts.set(row.id,(idCounts.get(row.id)||0)+1);
+  return row;
+ });
+ // No first occurrence is privileged: all members share the identity conflict.
+ const findings=validated.map((row,index)=>{
   const issues=[];
   if(!row.id)issues.push("MISSING_ID");
-  else if(seen.has(row.id))issues.push("DUPLICATE_ID");
-  else seen.add(row.id);
+  else if(idCounts.get(row.id)>1)issues.push("DUPLICATE_ID");
   if(!row.label.trim())issues.push("MISSING_LABEL");
   if(row.score===null)issues.push("MISSING_SCORE");
   else if(row.score<0||row.score>100)issues.push("SCORE_OUTSIDE_EXAMPLE_RANGE");
