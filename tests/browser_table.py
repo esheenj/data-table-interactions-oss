@@ -171,9 +171,10 @@ class TableBrowserTests(unittest.TestCase):
 
     def test_data_quality_observatory_is_explainable_inert_and_offline(self):
         self.page.goto(self.origin+"/quality.html")
-        expect(self.page.locator("#status")).to_have_text("3 fictional records reviewed · 6 findings.")
-        expect(self.page.locator("#summary")).to_contain_text("1 example rows")
+        expect(self.page.locator("#status")).to_have_text("3 fictional records reviewed · 7 findings.")
+        expect(self.page.locator("#summary")).to_contain_text("0 example rows")
         self.assertEqual(self.page.locator("#rows li").count(),3)
+        expect(self.page.locator("#rows li").first).to_contain_text("DUPLICATE_ID")
         expect(self.page.locator("#rows li").nth(1)).to_contain_text("DUPLICATE_ID")
         self.page.locator("#input").evaluate("""el=>{
           const rows=JSON.parse(el.value);
@@ -212,7 +213,9 @@ class TableBrowserTests(unittest.TestCase):
         self.assertTrue(data.endswith(chr(10)))
         self.assertEqual(report["schema"],"fictional-data-quality-v1")
         self.assertEqual(report["inspectedRows"],3)
-        self.assertEqual(report["issueCount"],6)
+        self.assertEqual(report["issueCount"],7)
+        self.assertEqual(report["cleanRows"],0)
+        self.assertEqual(report["findings"][0]["issues"],["DUPLICATE_ID"])
         self.assertFalse(report["productionValidated"])
         self.assertIn("synthetic",report["disclaimer"])
         self.assertEqual(len(report["findings"]),3)

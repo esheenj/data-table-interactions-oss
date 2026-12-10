@@ -134,6 +134,6 @@ node bin/quality.mjs examples/quality.json
 node bin/quality.mjs --help
 ```
 
-The fictional example deliberately returns **exit 1** with six findings and a JSON report on stdout. Exit **0** means no modeled flags; exit **2** means invalid input or usage and prints no report. These outcomes are format heuristics, never production approval.
+The fictional example deliberately returns **exit 1** with seven findings and a JSON report on stdout. Every occurrence of a repeated nonempty ID receives `DUPLICATE_ID`, including the first, so reordering records cannot make one member appear clean. Repeated empty IDs receive `MISSING_ID` instead. Counts describe per-record flags, not the number of duplicate groups. Exit **0** means no modeled flags; exit **2** means invalid input or usage and prints no report. These outcomes are format heuristics, never production approval.
 
 Supply one explicitly named regular UTF-8 JSON file, up to **16 KiB**, containing 1–50 rows with exactly `id`, `label`, `score`, `observedDaysAgo`. Symlink files and directories are refused. Input is read only, output is deterministic, and rejected input, paths and parser fragments are not echoed. Accepted reports include IDs and labels, so this is not a privacy sanitizer: use invented data only. There is no filesystem sandbox, source authentication, retention, host inspection or external execution.

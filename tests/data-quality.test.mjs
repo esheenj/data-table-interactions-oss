@@ -9,10 +9,11 @@ const demo=()=>[
 test("flags duplicate, incomplete, stale and out-of-range fictional rows",()=>{
  const rows=demo(),result=inspectDataQuality(rows);
  assert.equal(result.inspectedRows,3);
- assert.equal(result.issueCount,6);
- assert.equal(result.cleanRows,1);
+ assert.equal(result.issueCount,7);
+ assert.equal(result.cleanRows,0);
  assert.equal(result.readyForAnalysis,false);
  assert.equal(result.productionValidated,false);
+ assert.deepEqual(result.findings[0].issues,["DUPLICATE_ID"]);
  assert.deepEqual(result.findings[1].issues,[
    "DUPLICATE_ID","MISSING_LABEL","MISSING_SCORE","STALE_SAMPLE_OVER_30_DAYS"
  ]);
@@ -68,5 +69,33 @@ test("unsafe-looking text is inert model data",()=>{
  const rows=demo();rows[0].label="<img src=x onerror=alert(1)>";
  const report=inspectDataQuality(rows);
  assert.equal(report.findings[0].label,rows[0].label);
+});
+
+test("every member of a duplicate group is flagged regardless of row order",()=>{
+ const rows=[
+  {id:"same-a",label:"Invented first",score:50,observedDaysAgo:0},
+  {id:"unique-b",label:"Invented unique",score:50,observedDaysAgo:0},
+  {id:"same-a",label:"Invented second",score:50,observedDaysAgo:0},
+  {id:"same-a",label:"Invented third",score:50,observedDaysAgo:0}
+ ];
+ const before=JSON.stringify(rows);
+ for(const sample of [rows,[...rows].reverse(),[rows[2],rows[0],rows[3],rows[1]]]){
+  const report=inspectDataQuality(sample);
+  assert.equal(report.issueCount,3);
+  assert.equal(report.cleanRows,1);
+  assert.equal(report.readyForAnalysis,false);
+  for(const row of report.findings)
+   assert.deepEqual(row.issues,row.id==="same-a"?["DUPLICATE_ID"]:[]);
+  assert.deepEqual(report.findings.map(r=>r.ordinal),[1,2,3,4]);
+ }
+ assert.equal(JSON.stringify(rows),before);
+});
+
+test("missing IDs are missing values rather than one duplicate identity",()=>{
+ const rows=[0,1].map(n=>({id:"",label:"Invented "+n,score:50,observedDaysAgo:0}));
+ const report=inspectDataQuality(rows);
+ assert.equal(report.issueCount,2);
+ assert.equal(report.cleanRows,0);
+ assert(report.findings.every(row=>row.issues.join()==="MISSING_ID"));
 });
 
