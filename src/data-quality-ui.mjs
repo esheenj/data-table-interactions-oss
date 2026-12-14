@@ -10,6 +10,10 @@ let latestReport=null,validatedInput=null;
 function invalidate(){
  latestReport=null;validatedInput=null;
  field("download").disabled=true;
+ field("finding-filter").disabled=true;
+ field("finding-filter").value="all";
+ field("filter-status").textContent="";
+ field("filter-empty").hidden=true;
  field("rows").replaceChildren();
  field("output").hidden=true;
 }
@@ -24,7 +28,25 @@ function render(){
  catch(_){field("status").textContent="Rejected: check row shape, score type, age and JSON syntax.";return;}
  field("status").textContent=report.inspectedRows+" fictional records reviewed · "+report.issueCount+" findings.";
  field("summary").textContent=report.cleanRows+" example rows without heuristic flags. Analysis readiness: "+(report.readyForAnalysis?"illustrative only":"not ready")+".";
- for(const row of report.findings){
+ latestReport=report;validatedInput=raw;
+ field("finding-filter").disabled=false;
+ showRows();
+ field("output").hidden=false;
+ field("download").disabled=false;
+}
+function showRows(){
+ if(!latestReport)return;
+ if(field("input").value!==validatedInput){
+  invalidate();field("status").textContent="Input changed; inspect again before downloading.";return;
+ }
+ const mode=field("finding-filter").value;
+ const rows=latestReport.findings.filter(row=>mode==="all"||
+  (mode==="flagged"?row.issues.length>0:mode==="clean"?row.issues.length===0:row.issues.includes(mode)));
+ field("rows").replaceChildren();
+ field("filter-status").textContent="Showing "+rows.length+" of "+latestReport.inspectedRows+
+  " reviewed rows. JSON download includes all "+latestReport.inspectedRows+" reviewed rows.";
+ field("filter-empty").hidden=rows.length!==0;
+ for(const row of rows){
   const li=document.createElement("li");
   const title=document.createElement("strong");
   title.textContent="Row "+row.ordinal+" · "+(row.id||"missing ID");
@@ -34,10 +56,8 @@ function render(){
   flags.textContent=row.issues.length?row.issues.join(" · "):"No modeled flags; not proof of trustworthy data.";
   li.append(title,label,flags);field("rows").append(li);
  }
- field("output").hidden=false;
- latestReport=report;validatedInput=raw;
- field("download").disabled=false;
 }
+field("finding-filter").addEventListener("change",showRows);
 field("input").addEventListener("input",()=>{
  invalidate();field("status").textContent="Input changed; inspect again before downloading.";
 });

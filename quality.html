@@ -17,6 +17,7 @@ section{border:1px solid GrayText;border-radius:1rem;padding:clamp(1rem,3vw,1.6r
 textarea{display:block;width:100%;min-height:22rem;resize:vertical;padding:1rem;background:Canvas;color:CanvasText;font:.84rem/1.5 ui-monospace,monospace;border:1px solid GrayText;border-radius:.6rem}
 button:disabled{opacity:.5;cursor:not-allowed}
 button{padding:.65rem 1rem;min-height:48px;background:Canvas;color:CanvasText;font:inherit;border:1px solid GrayText;border-radius:.6rem;cursor:pointer}
+select{max-width:100%;min-height:48px;padding:.5rem;background:Canvas;color:CanvasText;font:inherit;border:1px solid GrayText;border-radius:.6rem}
 .actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0}
 :focus-visible{outline:3px solid Highlight;outline-offset:3px}
 ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem;padding:0;list-style:none}
@@ -39,6 +40,20 @@ li p{margin:.5rem 0}
 </section>
 <section id="output" hidden><h2>2. Inspect findings</h2>
 <p id="summary"></p>
+<label for="finding-filter">Show reviewed rows</label>
+<select id="finding-filter" disabled aria-describedby="filter-status">
+<option value="all">All reviewed rows</option>
+<option value="flagged">Rows with any findings</option>
+<option value="clean">Rows without modeled flags</option>
+<option value="DUPLICATE_ID">Duplicate IDs</option>
+<option value="MISSING_ID">Missing IDs</option>
+<option value="MISSING_LABEL">Missing labels</option>
+<option value="MISSING_SCORE">Missing scores</option>
+<option value="SCORE_OUTSIDE_EXAMPLE_RANGE">Scores outside the example range</option>
+<option value="STALE_SAMPLE_OVER_30_DAYS">Stale samples over 30 days</option>
+</select>
+<p id="filter-status" role="status" aria-live="polite"></p>
+<p id="filter-empty" hidden>No rows match this view. Choose another filter to review the other rows.</p>
 <ol id="rows"></ol>
 </section>
 <section><h2>Boundary of this demo</h2><p>Checks are deterministic, in-memory examples with no remote network, accounts, retention or uploads. These flags do not guarantee completeness, trustworthy sources, security, regulatory compliance or reliable downstream analytics. <a href="https://github.com/esheenj/data-table-interactions-oss">See open source and regression tests</a>.</p></section>
