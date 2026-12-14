@@ -123,6 +123,8 @@ No network, accounts, telemetry, private source or actual records are part of th
 
 ### Save a fictional quality report locally
 
+Use **Show reviewed rows** to isolate a finding type, all flagged rows or rows without modeled flags. Cards retain their original row numbers; the review's totals do not change. A zero-match view explains how to return to other rows. Filtering changes only the visible cards: **Download validated JSON report** always includes every inspected row, as the view count states. Editing input invalidates the view and disables filtering/download until a successful inspection; Restore fictional sample returns to all rows.
+
 On the Data Quality Observatory, **Inspect sample quality** validates the current fictional rows; **Download validated JSON report** saves the model’s `fictional-data-quality-v1` result, including per-row findings and its limitations, as `fictional-data-quality-report.json`. Editing the input immediately hides old results and disables export until inspection succeeds again. Rejected input cannot export the previous report. Reset restores the example and enables its freshly inspected report. Downloads stay local; labels and IDs are included, so this is not a redaction or privacy sanitizer. Use invented records only. A saved report is neither authenticated evidence nor production certification.
 
 ### Run synthetic quality checks from the CLI
