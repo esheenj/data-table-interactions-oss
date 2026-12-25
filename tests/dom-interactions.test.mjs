@@ -30,7 +30,7 @@ class FakeElement {
   setAttribute(name, value) { this.attributes.set(name, value); }
 }
 function createHarness() {
-  const selectors = ['query', 'category', 'page-size', 'table-body', 'empty', 'pager', 'page', 'prev', 'next', 'clear', 'export', 'export-status'];
+  const selectors = ['query', 'category', 'min-score', 'page-size', 'table-body', 'empty', 'pager', 'page', 'prev', 'next', 'clear', 'export', 'export-status'];
   const elements = Object.fromEntries(selectors.map(x => [x, new FakeElement()]));
   const sorts = ['name', 'category', 'score'].map(sort => {
     const button = new FakeElement('button');
@@ -113,6 +113,35 @@ test('sort header semantics and keyboard focus follow active direction', async (
   }
 });
 
+test('score filter resets the page, combines with search, exports matches and clears', async () => {
+  const h=createHarness();
+  globalThis.document=h.document;
+  try {
+    await import('../src/app.mjs?minimum-score-probe');
+    h.elements.next.emit('click');
+    h.elements['min-score'].emit('change','80');
+    assert.equal(pageState(h).page,'Page 1 of 1');
+    assert.equal(pageState(h).count,'1–4 of 4');
+    h.elements.query.emit('input','Synthetic');
+    h.elements.category.emit('change','research');
+    assert.deepEqual(pageState(h).rows,['Synthetic research notes']);
+    h.elements.export.emit('click');
+    const anchor=h.created.filter(x=>x.tagName==='A').at(-1);
+    const csv=decodeURIComponent(anchor.href.split(',').slice(1).join(','));
+    assert.match(csv,/Synthetic research notes/);
+    assert.doesNotMatch(csv,/Synthetic analytics experiment/);
+    h.elements['min-score'].emit('change','100');
+    assert.equal(pageState(h).emptyVisible,true);
+    assert.equal(h.elements.export.disabled,true);
+    h.elements.clear.emit('click');
+    assert.equal(h.elements['min-score'].value,'0');
+    assert.equal(pageState(h).count,'1–4 of 8');
+    assert.equal(h.elements.query.focused,true);
+  } finally {
+    delete globalThis.document;
+  }
+});
+
 test('browser adapter exports matching rows as an offline download across pages', async () => {
   const h = createHarness();
   globalThis.document = h.document;
@@ -140,3 +169,4 @@ test('browser adapter exports matching rows as an offline download across pages'
     delete globalThis.document;
   }
 });
+

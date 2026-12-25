@@ -2,7 +2,7 @@ import {sampleRows} from "../examples/data.mjs";
 import {deriveTable} from "./table.mjs";
 import {exportFilteredCSV} from "./export.mjs";
 const $=s=>document.querySelector(s);
-let settings={search:"",category:"all",sortBy:"name",direction:"asc",page:1,pageSize:4};
+let settings={search:"",category:"all",minScore:0,sortBy:"name",direction:"asc",page:1,pageSize:4};
 const cell=(row,text)=>{const el=document.createElement("td");el.textContent=String(text);row.append(el);};
 function render(){
  const x=deriveTable(sampleRows,settings);
@@ -27,6 +27,7 @@ function render(){
 }
 $("#query").addEventListener("input",event=>{settings={...settings,search:event.target.value,page:1};render();});
 $("#category").addEventListener("change",event=>{settings={...settings,category:event.target.value,page:1};render();});
+$("#min-score").addEventListener("change",event=>{settings={...settings,minScore:Number(event.target.value),page:1};render();});
 $("#page-size").addEventListener("change",event=>{settings={...settings,pageSize:Number(event.target.value),page:1};render();});
 document.querySelectorAll("[data-sort]").forEach(button=>button.addEventListener("click",()=>{
  const sortBy=button.dataset.sort;
@@ -44,8 +45,9 @@ $("#export").addEventListener("click",()=>{
  document.body.append(link);link.click();link.remove();
  $("#export-status").textContent=rowCount+" fictional matching rows prepared as CSV. This is a local download, not a data upload.";
 });
-$("#clear").addEventListener("click",()=>{settings={search:"",category:"all",sortBy:"name",direction:"asc",page:1,pageSize:4};
- $("#query").value="";$("#category").value="all";$("#page-size").value="4";render();$("#query").focus();});
+$("#clear").addEventListener("click",()=>{settings={search:"",category:"all",minScore:0,sortBy:"name",direction:"asc",page:1,pageSize:4};
+ $("#query").value="";$("#category").value="all";$("#min-score").value="0";$("#page-size").value="4";render();$("#query").focus();});
 render();
+
 
 

@@ -20,13 +20,14 @@ export function deriveTable(rows,opts={}){
  assertRows(rows);
  if(!opts || typeof opts!=="object" || Array.isArray(opts))
    throw new TableError("Expected a table query object.");
- const {search="",category="all",sortBy="name",direction="asc",page=1,pageSize=5}=opts;
+ const {search="",category="all",minScore=0,sortBy="name",direction="asc",page=1,pageSize=5}=opts;
  if(typeof search!=="string" || search.length>100 || !(category==="all"||types.has(category)) ||
+    !Number.isSafeInteger(minScore) || minScore<0 || minScore>100 ||
     !sortable.has(sortBy) || !["asc","desc"].includes(direction) ||
     !Number.isSafeInteger(page) || page<1 || !Number.isSafeInteger(pageSize) || pageSize<1 || pageSize>50)
-   throw new TableError("Invalid table query (search, category, sort, direction or page).");
+   throw new TableError("Invalid table query (search, category, minimum score, sort, direction or page).");
  const query=search.trim().toLocaleLowerCase("en");
- const filtered=rows.filter(r=>(category==="all"||r.category===category)&&r.name.toLocaleLowerCase("en").includes(query));
+ const filtered=rows.filter(r=>(category==="all"||r.category===category)&&r.score>=minScore&&r.name.toLocaleLowerCase("en").includes(query));
  const ordered=filtered.map((row,index)=>({row,index})).sort((a,b)=>{
    const av=a.row[sortBy],bv=b.row[sortBy];
    const cmp=typeof av==="number"?av-bv:av.localeCompare(bv,"en",{sensitivity:"base"});
@@ -39,5 +40,6 @@ export function deriveTable(rows,opts={}){
    start:ordered.length?start+1:0,end:Math.min(start+pageSize,ordered.length),
    hasPrevious:currentPage>1,hasNext:currentPage<pageCount};
 }
+
 
 
