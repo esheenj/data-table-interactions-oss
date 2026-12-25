@@ -71,7 +71,7 @@ class TableBrowserTests(unittest.TestCase):
     def test_keyboard_sort_focus_and_header_semantics(self):
         self.page.keyboard.press('Tab')
         expect(self.page.locator('#query')).to_be_focused()
-        for selector in ('#category', '#page-size', '#clear', '.scroll',
+        for selector in ('#category', '#min-score', '#page-size', '#clear', '.scroll',
                          '[data-sort="name"]', '[data-sort="category"]',
                          '[data-sort="score"]'):
             self.page.keyboard.press('Tab')
@@ -140,6 +140,37 @@ class TableBrowserTests(unittest.TestCase):
         self.page.keyboard.press('ArrowRight')
         self.page.wait_for_function("document.querySelector('.scroll').scrollLeft > 0")
         expect(self.page.locator('.scroll')).to_be_focused()
+
+    def test_minimum_score_combines_filters_csv_empty_state_and_clear(self):
+        self.page.locator('#next').click()
+        selector=self.page.get_by_label('Minimum score', exact=True)
+        selector.focus()
+        self.page.keyboard.press('Home')
+        self.page.keyboard.press('ArrowDown')
+        expect(selector).to_have_value('70')
+        expect(self.page.locator('#page')).to_have_text('Page 1 of 2')
+        expect(self.page.locator('#pager')).to_have_text('1–4 of 6')
+        selector.select_option('80')
+        expect(self.page.locator('#pager')).to_have_text('1–4 of 4')
+        self.page.locator('#query').fill('Synthetic')
+        self.page.locator('#category').select_option('research')
+        self.assertEqual(self.names(),['Synthetic research notes'])
+        with self.page.expect_download() as pending:
+            self.page.locator('#export').click()
+        with tempfile.TemporaryDirectory(prefix='synthetic-score-csv-') as directory:
+            target=Path(directory)/'rows.csv'
+            pending.value.save_as(target)
+            rows=list(csv.reader(io.StringIO(target.read_text(encoding='utf-8-sig'))))
+        self.assertEqual(rows,[['ID','Name','Category','Score'],
+            ['c3','Synthetic research notes','research','87']])
+        selector.select_option('100')
+        expect(self.page.locator('#empty')).to_be_visible()
+        expect(self.page.locator('#export')).to_be_disabled()
+        expect(self.page.locator('#next')).to_be_disabled()
+        self.page.locator('#clear').click()
+        expect(selector).to_have_value('0')
+        expect(self.page.locator('#query')).to_be_focused()
+        expect(self.page.locator('#pager')).to_have_text('1–4 of 8')
 
 
 
@@ -304,3 +335,4 @@ class TableBrowserTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+

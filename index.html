@@ -12,7 +12,7 @@ table{width:100%;border-collapse:collapse;min-width:380px}
 th,td{padding:.65rem .55rem;border-bottom:1px solid #888;text-align:left}th button{font-weight:700;white-space:nowrap}tbody tr:hover{background:color-mix(in srgb,CanvasText 7%,Canvas)}
 .footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem;margin-top:1rem}.paging{display:flex;gap:.55rem;align-items:center}
 button:disabled{opacity:.4;cursor:not-allowed}
-@media(min-width:740px){.controls{grid-template-columns:2fr 1fr 1fr auto;align-items:end}}
+@media(min-width:900px){.controls{grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end}}
 @media(max-width:360px){.paging{width:100%;justify-content:space-between}}
 </style></head><body><main>
 <h1>Data Table Interaction Toolkit</h1>
@@ -21,6 +21,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="controls">
 <div class="field"><label for="query">Search name</label><input type="search" id="query" autocomplete="off" maxlength="100"></div>
 <div class="field"><label for="category">Category</label><select id="category"><option value="all">All categories</option><option value="design">Design</option><option value="research">Research</option><option value="engineering">Engineering</option></select></div>
+<div class="field"><label for="min-score">Minimum score</label><select id="min-score"><option value="0">All scores</option><option value="70">70 or higher</option><option value="80">80 or higher</option><option value="90">90 or higher</option><option value="100">100 only</option></select></div>
 <div class="field"><label for="page-size">Rows per page</label><select id="page-size"><option value="4">4</option><option value="5">5</option><option value="8">8</option></select></div>
 <button type="button" id="clear">Clear</button>
 </div>
@@ -38,5 +39,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </footer>
 <p id="export-status" role="status" aria-live="polite"></p>
 </section><p><strong>Offline tools:</strong> <a href="./experiment.html">Synthetic Experiment Worksheet</a> for descriptive A/B comparisons, and <a href="./quality.html">Data Quality Observatory</a> for missing values, duplicates and stale synthetic records. Both are educational, not production certification.</p></main><script type="module" src="./src/app.mjs"></script></body></html>
+
 
 

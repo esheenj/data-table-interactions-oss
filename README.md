@@ -37,7 +37,7 @@ Open http://127.0.0.1:8000 on the same computer. No npm install is required. The
 
 ## Features
 
-- Combine case-insensitive name search with category filters.
+- Combine case-insensitive name search, category and inclusive minimum-score filters.
 - Stable text/numeric sorting, clamped pagination and empty states.
 - Semantic table, sortable headers, live counts and native controls.
 - Pure validation/query model, deterministic synthetic demo and regression tests.
@@ -51,7 +51,9 @@ Open http://127.0.0.1:8000 on the same computer. No npm install is required. The
 | deriveTable(rows, options) | Returns rows, total, page, pageCount, pageSize, start, end, hasPrevious, hasNext |
 | exportFilteredCSV(rows, options) | Returns `{ rowCount, csv }` for **all** matching rows using the same validated query/sort, irrespective of current page |
 
-Each row: unique lowercase id (1–48 letters/digits/hyphens), name (1–80 characters), category (design/research/engineering), integer score (0–100). Options: search (up to 100 characters), category (or all), sortBy (name/category/score), direction (asc/desc), page (positive integer), pageSize (1–50). Requested pages clamp to the last page. Empty results have pageCount 1 and start/end 0. Sorting preserves equal-value order in either direction. Returned row references are not a privacy sanitizer: supply synthetic or properly authorized data only.
+Each row: unique lowercase id (1–48 letters/digits/hyphens), name (1–80 characters), category (design/research/engineering), integer score (0–100). Options: search (up to 100 characters), category (or all), minScore (integer 0–100, default 0), sortBy (name/category/score), direction (asc/desc), page (positive integer), pageSize (1–50). Requested pages clamp to the last page. Empty results have pageCount 1 and start/end 0. Sorting preserves equal-value order in either direction. Returned row references are not a privacy sanitizer: supply synthetic or properly authorized data only.
+
+`minScore` includes rows at the threshold and combines with search/category before sorting and pagination. The browser's **Minimum score** select offers all scores, 70+, 80+, 90+ and 100 only; changing it returns to page 1. CSV follows the same threshold across every matching page. **Clear** restores all scores. These invented scores are not confidence estimates or recommendations. The API rejects fractional, out-of-range and nonnumeric thresholds rather than coercing them.
 
 ## Minimal query example
 
@@ -139,3 +141,4 @@ node bin/quality.mjs --help
 The fictional example deliberately returns **exit 1** with seven findings and a JSON report on stdout. Every occurrence of a repeated nonempty ID receives `DUPLICATE_ID`, including the first, so reordering records cannot make one member appear clean. Repeated empty IDs receive `MISSING_ID` instead. Counts describe per-record flags, not the number of duplicate groups. Exit **0** means no modeled flags; exit **2** means invalid input or usage and prints no report. These outcomes are format heuristics, never production approval.
 
 Supply one explicitly named regular UTF-8 JSON file, up to **16 KiB**, containing 1–50 rows with exactly `id`, `label`, `score`, `observedDaysAgo`. Symlink files and directories are refused. Input is read only, output is deterministic, and rejected input, paths and parser fragments are not echoed. Accepted reports include IDs and labels, so this is not a privacy sanitizer: use invented data only. There is no filesystem sandbox, source authentication, retention, host inspection or external execution.
+
